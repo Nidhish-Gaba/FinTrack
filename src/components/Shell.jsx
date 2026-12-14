@@ -10,6 +10,7 @@ export const NAV = [
   ["/goals", "🐷 Goals"],
   ["/calendar", "📅 Calendar"],
   ["/reports", "📊 Reports"],
+  ["/rates", "💱 Rates"],
   ["/settings", "⚙️ Settings"],
 ];
 

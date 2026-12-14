@@ -12,6 +12,7 @@ import { Bills } from "./pages/Bills";
 import { Goals } from "./pages/Goals";
 import { CalendarPage } from "./pages/CalendarPage";
 import { Reports } from "./pages/Reports";
+import { ExchangeRates } from "./pages/ExchangeRates";
 import { Settings, SettingsAppearance, SettingsData, SettingsProfile } from "./pages/Settings";
 import { NotFound } from "./pages/NotFound";
 
@@ -26,6 +27,7 @@ const ROUTE_TITLES = {
   "/goals": "FinTrack – Goals",
   "/calendar": "FinTrack – Calendar",
   "/reports": "FinTrack – Reports",
+  "/rates": "FinTrack – Currency Rates",
   "/settings": "FinTrack – Settings",
   "/settings/appearance": "FinTrack – Appearance Settings",
   "/settings/data": "FinTrack – Data & Reset",
@@ -62,6 +64,7 @@ export function AppRoutes() {
             <Route path="/goals" element={<Goals />} />
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/reports" element={<Reports />} />
+            <Route path="/rates" element={<ExchangeRates />} />
             <Route path="/settings" element={<Settings />}>
               <Route index element={<SettingsProfile />} />
               <Route path="appearance" element={<SettingsAppearance />} />
