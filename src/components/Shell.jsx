@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { greeting } from "../utils/helpers";
-import { PageLoader } from "./PageLoader";
 
 export const NAV = [
   ["/dashboard", "🏠 Dashboard"],
@@ -12,7 +11,6 @@ export const NAV = [
   ["/goals", "🐷 Goals"],
   ["/calendar", "📅 Calendar"],
   ["/reports", "📊 Reports"],
-  ["/rates", "💱 Rates"],
   ["/settings", "⚙️ Settings"],
 ];
 
@@ -26,13 +24,12 @@ export function Shell() {
     navigate("/", { replace: true });
   };
 
-  const navMatch = NAV.find(([path]) => location.pathname === path || location.pathname.startsWith(path + "/"));
-  const isKnownRoute = Boolean(navMatch);
-
-  let title = "Page Not Found (404)";
-  if (isKnownRoute) {
-    title = navMatch[0] === "/dashboard" ? greeting() + ", " + user.name.split(" ")[0] : navMatch[1];
-  }
+  const navMatch = NAV.find(([path]) => location.pathname === path);
+  const title = !navMatch
+    ? "Page Not Found (404)"
+    : navMatch[0] === "/dashboard"
+      ? greeting() + ", " + user.name.split(" ")[0]
+      : navMatch[1];
 
   return (
     <div className="app">
@@ -45,7 +42,6 @@ export function Shell() {
             <NavLink
               key={path}
               to={path}
-              end={path === "/dashboard"}
               className={({ isActive }) => "nv" + (isActive ? " on" : "")}
             >
               {text}
@@ -68,13 +64,13 @@ export function Shell() {
       <main className="main">
         <div className="head">
           <h1>{title}</h1>
-          {isKnownRoute && (
+          {navMatch && (
             <button type="button" className="btn small" onClick={() => navigate("/transactions")}>
               + Add transaction
             </button>
           )}
         </div>
-        <Suspense fallback={<PageLoader message="Loading view..." />}>
+        <Suspense fallback={<div className="card" role="status">Loading...</div>}>
           <Outlet />
         </Suspense>
       </main>

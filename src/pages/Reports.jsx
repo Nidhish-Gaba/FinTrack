@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext";
 import { monthKey, sum, groupByCategory, money, download } from "../utils/helpers";
 import { StatCard } from "../components/StatCard";
 import { ProgressBar } from "../components/ProgressBar";
+import { CurrencyCard } from "../components/CurrencyCard";
 
 export function Reports() {
   const { txs, notify } = useApp();
@@ -23,18 +24,10 @@ export function Reports() {
   const list = useMemo(() => txs.filter((t) => t.date.startsWith(month)), [txs, month]);
   const income = useMemo(() => sum(list, "income"), [list]);
   const expense = useMemo(() => sum(list, "expense"), [list]);
-  const cats = useMemo(
-    () => Object.entries(groupByCategory(list)).sort((a, b) => b[1] - a[1]),
-    [list]
-  );
-  const biggest = useMemo(
-    () => list.filter((t) => t.type === "expense").sort((a, b) => b.amount - a.amount).slice(0, 5),
-    [list]
-  );
-  const daysInMonth = useMemo(
-    () => new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate(),
-    [month]
-  );
+  const cats = useMemo(() => Object.entries(groupByCategory(list)).sort((a, b) => b[1] - a[1]), [list]);
+  const biggest = useMemo(() => list.filter((t) => t.type === "expense").sort((a, b) => b.amount - a.amount).slice(0, 5), [list]);
+
+  const daysInMonth = new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate();
   const elapsed = month === monthKey(new Date()) ? new Date().getDate() : daysInMonth;
   const rate = income > 0 ? Math.round(((income - expense) / income) * 100) + "%" : "n/a";
 
@@ -83,6 +76,7 @@ export function Reports() {
           ))}
         </div>
       </div>
+      <CurrencyCard amount={expense || 1000} />
     </div>
   );
 }

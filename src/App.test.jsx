@@ -27,17 +27,14 @@ describe("App routing and route guards", () => {
     const user = userEvent.setup();
     renderAt("/login");
 
-    const demoBtn = await screen.findByRole("button", { name: /try the demo account/i });
-    await user.click(demoBtn);
+    await user.click(await screen.findByRole("button", { name: /try the demo account/i }));
 
     expect(await screen.findByRole("heading", { name: /demo/i })).toBeInTheDocument();
     expect(await screen.findByText(/health score/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: /settings/i }));
     expect(await screen.findByLabelText(/display name/i)).toBeInTheDocument();
-
-    await user.click(screen.getByRole("link", { name: /appearance/i }));
-    expect(await screen.findByRole("button", { name: /light \(ivory & gold\)/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /light \(ivory & gold\)/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /log out/i }));
     expect(await screen.findByRole("heading", { name: /know where your money went/i })).toBeInTheDocument();

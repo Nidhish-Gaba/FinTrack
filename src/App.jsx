@@ -1,8 +1,6 @@
 import { Suspense, lazy, useEffect } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { AppProvider } from "./context/AppContext";
-import { ProtectedRoute, PublicOnlyRoute } from "./components/RouteGuards";
-import { PageLoader } from "./components/PageLoader";
+import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { AppProvider, useApp } from "./context/AppContext";
 import { Shell } from "./components/Shell";
 
 const Landing = lazy(() => import("./pages/Landing"));
@@ -14,12 +12,7 @@ const Bills = lazy(() => import("./pages/Bills"));
 const Goals = lazy(() => import("./pages/Goals"));
 const CalendarPage = lazy(() => import("./pages/CalendarPage"));
 const Reports = lazy(() => import("./pages/Reports"));
-const ExchangeRates = lazy(() => import("./pages/ExchangeRates"));
 const Settings = lazy(() => import("./pages/Settings"));
-const SettingsProfile = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsProfile })));
-const SettingsAppearance = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsAppearance })));
-const SettingsData = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsData })));
-const NotFound = lazy(() => import("./pages/NotFound"));
 
 const ROUTE_TITLES = {
   "/": "FinTrack – Smart Expense Tracker",
@@ -32,20 +25,42 @@ const ROUTE_TITLES = {
   "/goals": "FinTrack – Goals",
   "/calendar": "FinTrack – Calendar",
   "/reports": "FinTrack – Reports",
-  "/rates": "FinTrack – Currency Rates",
   "/settings": "FinTrack – Settings",
-  "/settings/appearance": "FinTrack – Appearance Settings",
-  "/settings/data": "FinTrack – Data & Reset",
 };
+
+function ProtectedRoute() {
+  const { user } = useApp();
+  const location = useLocation();
+  return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: location }} />;
+}
+
+function PublicOnlyRoute() {
+  const { user } = useApp();
+  return user ? <Navigate to="/dashboard" replace /> : <Outlet />;
+}
+
+function NotFound() {
+  const { user } = useApp();
+  const { pathname } = useLocation();
+  return (
+    <div className="card" style={{ textAlign: "center", padding: "48px 24px" }}>
+      <h2>Page Not Found</h2>
+      <p className="note" style={{ margin: "12px 0 24px" }}>
+        The page <code>{pathname}</code> does not exist.
+      </p>
+      <Link className="btn" to={user ? "/dashboard" : "/"}>
+        {user ? "Back to Dashboard" : "Back to Home"}
+      </Link>
+    </div>
+  );
+}
 
 function RouteEffects() {
   const { pathname } = useLocation();
-
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.title = ROUTE_TITLES[pathname] || "FinTrack – Page Not Found";
   }, [pathname]);
-
   return null;
 }
 
@@ -53,7 +68,7 @@ export function AppRoutes() {
   return (
     <>
       <RouteEffects />
-      <Suspense fallback={<PageLoader message="Loading FinTrack..." />}>
+      <Suspense fallback={<div className="card" role="status" style={{ margin: 24 }}>Loading...</div>}>
         <Routes>
           <Route element={<PublicOnlyRoute />}>
             <Route path="/" element={<Landing />} />
@@ -70,12 +85,7 @@ export function AppRoutes() {
               <Route path="/goals" element={<Goals />} />
               <Route path="/calendar" element={<CalendarPage />} />
               <Route path="/reports" element={<Reports />} />
-              <Route path="/rates" element={<ExchangeRates />} />
-              <Route path="/settings" element={<Settings />}>
-                <Route index element={<SettingsProfile />} />
-                <Route path="appearance" element={<SettingsAppearance />} />
-                <Route path="data" element={<SettingsData />} />
-              </Route>
+              <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Route>
