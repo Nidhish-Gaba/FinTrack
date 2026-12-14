@@ -18,7 +18,8 @@ export function Shell({ onLogout }) {
   const { user, currentPath, navigate } = useApp();
   const routeKey = currentPath.replace(/^\//, "");
   const validKeys = NAV.map(([k]) => k);
-  const page = validKeys.includes(routeKey) ? routeKey : "dashboard";
+  const isKnownRoute = routeKey === "" || validKeys.includes(routeKey);
+  const page = (routeKey === "" || !validKeys.includes(routeKey)) ? "dashboard" : routeKey;
 
   const go = (target) => {
     const key = String(target).replace(/^\//, "");
@@ -27,7 +28,7 @@ export function Shell({ onLogout }) {
 
   const navMatch = NAV.find(([key]) => key === page);
   const label = navMatch ? navMatch[1] : "🏠 Dashboard";
-  const title = page === "dashboard" ? greeting() + ", " + user.name.split(" ")[0] : label;
+  const title = !isKnownRoute ? "Page Not Found (404)" : (page === "dashboard" ? greeting() + ", " + user.name.split(" ")[0] : label);
 
   return (
     <div className="app">
@@ -77,24 +78,40 @@ export function Shell({ onLogout }) {
       <main className="main">
         <div className="head">
           <h1>{title}</h1>
-          <button className="btn small" onClick={() => go("transactions")}>+ Add transaction</button>
+          {isKnownRoute && (
+            <button className="btn small" onClick={() => go("transactions")}>+ Add transaction</button>
+          )}
         </div>
-        {page === "dashboard" && (
+        {!isKnownRoute ? (
+          <div className="card" style={{ textAlign: "center", padding: "48px 24px" }}>
+            <h2>Page Not Found</h2>
+            <p className="note" style={{ margin: "12px 0 24px" }}>
+              The page <code>{currentPath}</code> does not exist or has been moved.
+            </p>
+            <button className="btn" onClick={() => go("dashboard")}>
+              Back to Dashboard
+            </button>
+          </div>
+        ) : (
           <>
-            <div className="page">
-              <HeroCard />
-              <div className="grid c2"><HealthCard /><DueSoon go={go} /></div>
-            </div>
-            <Dashboard go={go} />
+            {page === "dashboard" && (
+              <>
+                <div className="page">
+                  <HeroCard />
+                  <div className="grid c2"><HealthCard /><DueSoon go={go} /></div>
+                </div>
+                <Dashboard go={go} />
+              </>
+            )}
+            {page === "transactions" && <Transactions />}
+            {page === "budgets" && <Budgets />}
+            {page === "goals" && <Goals />}
+            {page === "reports" && <Reports />}
+            {page === "bills" && <Bills />}
+            {page === "calendar" && <CalendarPage />}
+            {page === "settings" && <Settings />}
           </>
         )}
-        {page === "transactions" && <Transactions />}
-        {page === "budgets" && <Budgets />}
-        {page === "goals" && <Goals />}
-        {page === "reports" && <Reports />}
-        {page === "bills" && <Bills />}
-        {page === "calendar" && <CalendarPage />}
-        {page === "settings" && <Settings />}
       </main>
     </div>
   );

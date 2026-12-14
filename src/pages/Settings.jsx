@@ -46,12 +46,43 @@ export function Settings() {
       </form>
       <div className="card">
         <h2>Appearance</h2>
+        <p className="note" style={{ margin: "0 0 12px" }}>Choose your theme and accent palette.</p>
+        <div className="row2" style={{ marginBottom: 16 }}>
+          <button
+            className={"btn small" + (theme === "dark" ? "" : " ghost")}
+            aria-pressed={theme === "dark"}
+            onClick={() => {
+              setTheme("dark");
+              notify("Dark theme enabled");
+            }}
+          >
+            Dark (Black & Gold)
+          </button>
+          <button
+            className={"btn small" + (theme === "light" ? "" : " ghost")}
+            aria-pressed={theme === "light"}
+            onClick={() => {
+              setTheme("light");
+              notify("Light theme enabled");
+            }}
+          >
+            Light (Ivory & Gold)
+          </button>
+        </div>
+        <p className="note" style={{ margin: "0 0 8px" }}>Accent colour ({accent.charAt(0).toUpperCase() + accent.slice(1)})</p>
         <div className="row2">
-          <button className={"btn small" + (theme === "dark" ? "" : " ghost")} aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Dark (Black & Gold)</button>
-          <button className={"btn small" + (theme === "light" ? "" : " ghost")} aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Light (Ivory & Gold)</button>
-          <span className="note" style={{ width: "100%", margin: "8px 0 0" }}>Accent colour</span>
           {["gold", "amber", "champagne", "bronze", "emerald"].map((a) => (
-            <button key={a} className="swatch" data-accent={a} aria-label={a + " accent"} aria-pressed={accent === a} onClick={() => setAccent(a)} />
+            <button
+              key={a}
+              className="swatch"
+              data-accent={a}
+              aria-label={a + " accent"}
+              aria-pressed={accent === a}
+              onClick={() => {
+                setAccent(a);
+                notify(a.charAt(0).toUpperCase() + a.slice(1) + " accent applied");
+              }}
+            />
           ))}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useApp, AppProvider } from "./context/AppContext";
 import { Shell } from "./components/Shell";
 import { Login } from "./pages/Login";
@@ -11,7 +12,16 @@ export function Screens() {
     navigate("/");
   };
 
+  useEffect(() => {
+    if (user && (currentPath === "/" || currentPath === "/login" || currentPath === "/landing")) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [user, currentPath]);
+
   if (currentPath === "/" || currentPath === "/landing") {
+    if (user) {
+      return <Shell onLogout={logout} />;
+    }
     return <Landing onStart={() => navigate(user ? "/dashboard" : "/login")} />;
   }
 

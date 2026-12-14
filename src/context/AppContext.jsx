@@ -6,10 +6,15 @@ import { makeDemo, defaultBills } from "../data/demoData";
 export const AppContext = createContext();
 
 const isFile = typeof window !== "undefined" && window.location.protocol === "file:";
+const base = typeof window !== "undefined" && import.meta.env?.BASE_URL ? import.meta.env.BASE_URL : "/";
+const cleanBase = base.endsWith("/") ? base.slice(0, -1) : base;
 
 function normalizePath(raw) {
   if (!raw) return "/";
   let p = String(raw).trim();
+  if (cleanBase && p.startsWith(cleanBase)) {
+    p = p.slice(cleanBase.length);
+  }
   if (p.startsWith("#")) {
     p = p.replace(/^#\/?/, "");
   }
@@ -84,6 +89,12 @@ export function AppProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [currentPath]);
+
+  useEffect(() => {
     const titles = {
       "/": "FinTrack – Smart Expense Tracker",
       "/landing": "FinTrack – Smart Expense Tracker",
@@ -97,7 +108,7 @@ export function AppProvider({ children }) {
       "/reports": "FinTrack – Reports",
       "/settings": "FinTrack – Settings",
     };
-    document.title = titles[currentPath] || "FinTrack – Smart Expense Tracker";
+    document.title = titles[currentPath] || "FinTrack – Page Not Found";
   }, [currentPath]);
 
   const notify = (message) => {
