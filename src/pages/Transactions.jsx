@@ -1,7 +1,26 @@
-import { useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { useApp } from "../context/AppContext";
-import { CATEGORIES, money, sum } from "../utils/helpers";
+import { CATEGORIES, download, money, sum } from "../utils/helpers";
 import { TransactionForm } from "../components/TransactionForm";
+
+const TransactionRow = memo(function TransactionRow({ t, onEdit, onDelete }) {
+  return (
+    <div className="tx">
+      <div>
+        <b>{t.title}</b>
+        <br />
+        <small>{t.category} · {t.date}</small>
+      </div>
+      <div className="acts">
+        <b className={t.type === "income" ? "pos" : "neg"}>
+          {t.type === "income" ? "+" : "−"}{money(t.amount)}
+        </b>
+        <button type="button" className="btn ghost small" onClick={() => onEdit(t)}>Edit</button>
+        <button type="button" className="btn ghost small" onClick={() => onDelete(t)}>Delete</button>
+      </div>
+    </div>
+  );
+});
 
 export function Transactions() {
   const { txs, setTxs, notify } = useApp();
@@ -9,60 +28,91 @@ export function Transactions() {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("all");
+  const searchRef = useRef(null);
 
-  const shown = txs
-    .filter((t) => (t.title + " " + t.category).toLowerCase().includes(search.toLowerCase()))
-    .filter((t) => type === "all" || t.type === type)
-    .filter((t) => category === "all" || t.category === category)
-    .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  const shown = useMemo(
+    () =>
+      txs
+        .filter((t) => (t.title + " " + t.category).toLowerCase().includes(search.toLowerCase()))
+        .filter((t) => type === "all" || t.type === type)
+        .filter((t) => category === "all" || t.category === category)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id),
+    [txs, search, type, category]
+  );
 
-  const remove = (t) => {
-    if (window.confirm('Delete "' + t.title + '"?')) {
-      setTxs((list) => list.filter((x) => x.id !== t.id));
-      notify("Transaction deleted");
-    }
-  };
+  const shownIncome = useMemo(() => sum(shown, "income"), [shown]);
+  const shownExpense = useMemo(() => sum(shown, "expense"), [shown]);
 
-  const exportCsv = () => {
+  const handleDone = useCallback(() => setEditing(null), []);
+  const handleEdit = useCallback((t) => setEditing(t), []);
+
+  const handleDelete = useCallback(
+    (t) => {
+      if (window.confirm('Delete "' + t.title + '"?')) {
+        setTxs((list) => list.filter((x) => x.id !== t.id));
+        notify("Transaction deleted");
+      }
+    },
+    [setTxs, notify]
+  );
+
+  const handleClearFilters = useCallback(() => {
+    setSearch("");
+    setType("all");
+    setCategory("all");
+    searchRef.current?.focus();
+  }, []);
+
+  const exportCsv = useCallback(() => {
     const rows = ["Date,Title,Type,Category,Amount"].concat(
       shown.map((t) => [t.date, '"' + t.title.replace(/"/g, '""') + '"', t.type, t.category, t.amount].join(","))
     );
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
-    link.download = "fintrack-transactions.csv";
-    link.click();
+    download("fintrack-transactions.csv", rows.join("\n"), "text/csv");
     notify("CSV downloaded");
-  };
+  }, [shown, notify]);
+
+  const hasFilters = Boolean(search || type !== "all" || category !== "all");
 
   return (
     <div className="page two">
-      <TransactionForm key={editing ? editing.id : "new"} editing={editing} onDone={() => setEditing(null)} />
+      <TransactionForm key={editing ? editing.id : "new"} editing={editing} onDone={handleDone} />
       <div className="card">
         <h2>All transactions ({shown.length})</h2>
         <div className="filters">
-          <input aria-label="Search" placeholder="Search by title or category" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input
+            ref={searchRef}
+            aria-label="Search"
+            placeholder="Search by title or category"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
           <select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="all">All types</option><option value="expense">Expenses</option><option value="income">Income</option>
+            <option value="all">All types</option>
+            <option value="expense">Expenses</option>
+            <option value="income">Income</option>
           </select>
           <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
             <option value="all">All categories</option>
             {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </select>
         </div>
-        <p className="note">Shown: income <span className="pos">{money(sum(shown, "income"))}</span> · spent <span className="neg">{money(sum(shown, "expense"))}</span></p>
+        <p className="note">
+          Shown: income <span className="pos">{money(shownIncome)}</span> · spent <span className="neg">{money(shownExpense)}</span>
+          {hasFilters && (
+            <>
+              {" · "}
+              <button type="button" className="tab" onClick={handleClearFilters}>Clear filters</button>
+            </>
+          )}
+        </p>
         {shown.length === 0 && <p className="empty">No transactions match. Try clearing the filters.</p>}
         {shown.map((t) => (
-          <div className="tx" key={t.id}>
-            <div><b>{t.title}</b><br /><small>{t.category} · {t.date}</small></div>
-            <div className="acts">
-              <b className={t.type === "income" ? "pos" : "neg"}>{t.type === "income" ? "+" : "−"}{money(t.amount)}</b>
-              <button className="btn ghost small" onClick={() => setEditing(t)}>Edit</button>
-              <button className="btn ghost small" onClick={() => remove(t)}>Delete</button>
-            </div>
-          </div>
+          <TransactionRow key={t.id} t={t} onEdit={handleEdit} onDelete={handleDelete} />
         ))}
-        <p><button className="btn ghost small" onClick={exportCsv}>Export CSV</button></p>
+        <p><button type="button" className="btn ghost small" onClick={exportCsv} disabled={shown.length === 0}>Export CSV</button></p>
       </div>
     </div>
   );
 }
+
+export default Transactions;
