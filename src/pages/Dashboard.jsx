@@ -1,11 +1,16 @@
+import { useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { money } from "../utils/helpers";
+import { HeroCard } from "../components/HeroCard";
+import { HealthCard } from "../components/HealthCard";
+import { DueSoon } from "../components/DueSoon";
 import { StatCard } from "../components/StatCard";
 import { ProgressBar } from "../components/ProgressBar";
 import { SpendingCoach } from "../components/SpendingCoach";
 
-export function Dashboard({ go }) {
+export function Dashboard() {
   const { txs, stats, budgets } = useApp();
+  const navigate = useNavigate();
   const limit = Object.values(budgets).reduce((s, n) => s + Number(n), 0);
   const cats = Object.entries(stats.byCategory).sort((a, b) => b[1] - a[1]);
   const maxMonth = Math.max(1, ...stats.months.map((m) => Math.max(m.income, m.expense)));
@@ -13,6 +18,12 @@ export function Dashboard({ go }) {
 
   return (
     <div className="page">
+      <HeroCard />
+      <div className="grid c2">
+        <HealthCard />
+        <DueSoon />
+      </div>
+
       <div className="grid c4">
         <StatCard label="Total balance" value={money(stats.balance)} />
         <StatCard label="Income this month" value={money(stats.income)} tone="pos" />
@@ -71,8 +82,10 @@ export function Dashboard({ go }) {
             <b className={t.type === "income" ? "pos" : "neg"}>{t.type === "income" ? "+" : "−"}{money(t.amount)}</b>
           </div>
         ))}
-        <p><button className="btn ghost small" onClick={() => go("transactions")}>See all transactions</button></p>
+        <p><button type="button" className="btn ghost small" onClick={() => navigate("/transactions")}>See all transactions</button></p>
       </div>
     </div>
   );
 }
+
+export default Dashboard;

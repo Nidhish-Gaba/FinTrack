@@ -1,48 +1,86 @@
 import { useEffect } from "react";
-import { useApp, AppProvider } from "./context/AppContext";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { AppProvider } from "./context/AppContext";
+import { ProtectedRoute, PublicOnlyRoute } from "./components/RouteGuards";
 import { Shell } from "./components/Shell";
-import { Login } from "./pages/Login";
 import { Landing } from "./pages/Landing";
+import { Login } from "./pages/Login";
+import { Dashboard } from "./pages/Dashboard";
+import { Transactions } from "./pages/Transactions";
+import { Budgets } from "./pages/Budgets";
+import { Bills } from "./pages/Bills";
+import { Goals } from "./pages/Goals";
+import { CalendarPage } from "./pages/CalendarPage";
+import { Reports } from "./pages/Reports";
+import { Settings, SettingsAppearance, SettingsData, SettingsProfile } from "./pages/Settings";
+import { NotFound } from "./pages/NotFound";
 
-export function Screens() {
-  const { user, setUser, currentPath, navigate } = useApp();
+const ROUTE_TITLES = {
+  "/": "FinTrack – Smart Expense Tracker",
+  "/landing": "FinTrack – Smart Expense Tracker",
+  "/login": "FinTrack – Log In",
+  "/dashboard": "FinTrack – Dashboard",
+  "/transactions": "FinTrack – Transactions",
+  "/budgets": "FinTrack – Budgets",
+  "/bills": "FinTrack – Bills",
+  "/goals": "FinTrack – Goals",
+  "/calendar": "FinTrack – Calendar",
+  "/reports": "FinTrack – Reports",
+  "/settings": "FinTrack – Settings",
+  "/settings/appearance": "FinTrack – Appearance Settings",
+  "/settings/data": "FinTrack – Data & Reset",
+};
 
-  const logout = () => {
-    setUser(null);
-    navigate("/");
-  };
+function RouteEffects() {
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    if (user && (currentPath === "/" || currentPath === "/login" || currentPath === "/landing")) {
-      navigate("/dashboard", { replace: true });
-    }
-  }, [user, currentPath]);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.title = ROUTE_TITLES[pathname] || "FinTrack – Page Not Found";
+  }, [pathname]);
 
-  if (currentPath === "/" || currentPath === "/landing") {
-    if (user) {
-      return <Shell onLogout={logout} />;
-    }
-    return <Landing onStart={() => navigate(user ? "/dashboard" : "/login")} />;
-  }
+  return null;
+}
 
-  if (currentPath === "/login") {
-    if (user) {
-      return <Shell onLogout={logout} />;
-    }
-    return <Login onBack={() => navigate("/")} />;
-  }
+export function AppRoutes() {
+  return (
+    <>
+      <RouteEffects />
+      <Routes>
+        <Route element={<PublicOnlyRoute />}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/landing" element={<Navigate to="/" replace />} />
+          <Route path="/login" element={<Login />} />
+        </Route>
 
-  if (!user) {
-    return <Login onBack={() => navigate("/")} />;
-  }
+        <Route element={<ProtectedRoute />}>
+          <Route element={<Shell />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/transactions" element={<Transactions />} />
+            <Route path="/budgets" element={<Budgets />} />
+            <Route path="/bills" element={<Bills />} />
+            <Route path="/goals" element={<Goals />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/settings" element={<Settings />}>
+              <Route index element={<SettingsProfile />} />
+              <Route path="appearance" element={<SettingsAppearance />} />
+              <Route path="data" element={<SettingsData />} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Route>
 
-  return <Shell onLogout={logout} />;
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  );
 }
 
 export function App() {
   return (
     <AppProvider>
-      <Screens />
+      <AppRoutes />
     </AppProvider>
   );
 }

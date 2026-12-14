@@ -1,39 +1,21 @@
+import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { money } from "../utils/helpers";
 
-export function Landing({ onStart }) {
-  const { stats, user, navigate } = useApp();
-  const handleStart = (e) => {
-    if (e && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button === 0) {
-      e.preventDefault();
-    }
-    if (onStart) onStart();
-    else navigate(user ? "/dashboard" : "/login");
-  };
+export function Landing() {
+  const { stats, user } = useApp();
+  const startTo = user ? "/dashboard" : "/login";
 
   return (
     <div className="wrap">
       <header className="top">
-        <a
-          href="/"
-          className="logo"
-          onClick={(e) => {
-            if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button === 0) {
-              e.preventDefault();
-              navigate("/");
-            }
-          }}
-        >
+        <Link to="/" className="logo">
           Fin<span>Track</span>
-        </a>
+        </Link>
         <nav className="tabs" aria-label="Main">
-          <a
-            href={user ? "/dashboard" : "/login"}
-            className="btn small"
-            onClick={handleStart}
-          >
+          <Link to={startTo} className="btn small">
             {user ? "Open dashboard" : "Log in"}
-          </a>
+          </Link>
         </nav>
       </header>
       <main>
@@ -42,13 +24,9 @@ export function Landing({ onStart }) {
             <h1>Know where your money went before the month ends.</h1>
             <p>FinTrack is a simple expense tracker for students. Log what you earn and spend, set budgets, and see your month-end estimate update as you go.</p>
             <p>
-              <a
-                href={user ? "/dashboard" : "/login"}
-                className="btn"
-                onClick={handleStart}
-              >
+              <Link to={startTo} className="btn">
                 {user ? "Go to dashboard" : "Get started"}
-              </a>
+              </Link>
             </p>
           </div>
           <article className="ledger" aria-label="Sample ledger">
@@ -66,16 +44,14 @@ export function Landing({ onStart }) {
         </section>
         <section className="cta">
           <h2>Sample data is loaded, so you can explore right away.</h2>
-          <a
-            href={user ? "/dashboard" : "/login"}
-            className="btn"
-            onClick={handleStart}
-          >
+          <Link to={startTo} className="btn">
             Open the dashboard
-          </a>
+          </Link>
         </section>
       </main>
       <footer>FinTrack saves data in this browser only. It is not synced to the cloud.</footer>
     </div>
   );
 }
+
+export default Landing;

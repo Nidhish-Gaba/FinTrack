@@ -1,9 +1,16 @@
+import { useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { money, nextDue } from "../utils/helpers";
 
-export function DueSoon({ go }) {
+export function DueSoon() {
   const { bills } = useApp();
-  const soon = bills.filter((b) => b.active).map((b) => ({ ...b, ...nextDue(b.day) })).sort((a, b) => a.days - b.days).slice(0, 3);
+  const navigate = useNavigate();
+  const soon = bills
+    .filter((b) => b.active)
+    .map((b) => ({ ...b, ...nextDue(b.day) }))
+    .sort((a, b) => a.days - b.days)
+    .slice(0, 3);
+
   return (
     <div className="card">
       <h2>Bills due soon</h2>
@@ -14,7 +21,7 @@ export function DueSoon({ go }) {
           <b>{money(b.amount)}</b>
         </div>
       ))}
-      <p><button className="btn ghost small" onClick={() => go("bills")}>Manage bills</button></p>
+      <p><button type="button" className="btn ghost small" onClick={() => navigate("/bills")}>Manage bills</button></p>
     </div>
   );
 }

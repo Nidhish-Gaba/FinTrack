@@ -1,19 +1,22 @@
 import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 
-export function Login({ onBack }) {
-  const { setUser, notify, navigate, currentPath } = useApp();
+export function Login() {
+  const { setUser, notify } = useApp();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [mode, setMode] = useState("login");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [show, setShow] = useState(false);
+
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const finishLogin = (userData) => {
     setUser(userData);
-    const validAppPaths = ["/dashboard", "/transactions", "/budgets", "/bills", "/goals", "/calendar", "/reports", "/settings"];
-    const target = validAppPaths.includes(currentPath) ? currentPath : "/dashboard";
-    navigate(target);
+    const target = location.state?.from?.pathname || "/dashboard";
+    navigate(target, { replace: true });
   };
 
   const submit = (e) => {
@@ -25,7 +28,7 @@ export function Login({ onBack }) {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     const name = form.name.trim() || form.email.split("@")[0];
-    finishLogin({ name, email: form.email });
+    finishLogin({ name, email: form.email.trim() });
     notify("Welcome, " + name);
   };
 
@@ -34,34 +37,21 @@ export function Login({ onBack }) {
     notify("Signed in with the demo account");
   };
 
-  const handleBack = (e) => {
-    if (e && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button === 0) {
-      e.preventDefault();
-    }
-    if (onBack) onBack();
-    else navigate("/");
-  };
-
   return (
     <div className="auth">
       <section className="authside">
-        <a
-          href="/"
-          className="logo"
-          onClick={handleBack}
-        >
+        <Link to="/" className="logo">
           Fin<span>Track</span>
-        </a>
+        </Link>
         <h1>Your money, finally in one calm place.</h1>
         <p>Track spending, hit budgets and reach your savings goals.</p>
-        <a
-          href="/"
+        <Link
+          to="/"
           className="btn ghost small"
           style={{ color: "#fff", borderColor: "rgba(255,255,255,.4)" }}
-          onClick={handleBack}
         >
           Back to home
-        </a>
+        </Link>
       </section>
       <section className="authform">
         <form className="f" onSubmit={submit} noValidate>
@@ -90,3 +80,5 @@ export function Login({ onBack }) {
     </div>
   );
 }
+
+export default Login;

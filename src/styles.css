@@ -486,6 +486,14 @@ footer {
   display: none;
 }
 
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
 .nv {
   background: none;
   border: 1px solid transparent;

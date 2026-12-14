@@ -1,118 +1,80 @@
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { greeting } from "../utils/helpers";
-import { Dashboard } from "../pages/Dashboard";
-import { Transactions } from "../pages/Transactions";
-import { Budgets } from "../pages/Budgets";
-import { Bills } from "../pages/Bills";
-import { Goals } from "../pages/Goals";
-import { CalendarPage } from "../pages/CalendarPage";
-import { Reports } from "../pages/Reports";
-import { Settings } from "../pages/Settings";
-import { HeroCard } from "./HeroCard";
-import { HealthCard } from "./HealthCard";
-import { DueSoon } from "./DueSoon";
 
-export const NAV = [["dashboard", "🏠 Dashboard"], ["transactions", "💳 Transactions"], ["budgets", "🎯 Budgets"], ["bills", "🔁 Bills"], ["goals", "🐷 Goals"], ["calendar", "📅 Calendar"], ["reports", "📊 Reports"], ["settings", "⚙️ Settings"]];
+export const NAV = [
+  ["/dashboard", "🏠 Dashboard"],
+  ["/transactions", "💳 Transactions"],
+  ["/budgets", "🎯 Budgets"],
+  ["/bills", "🔁 Bills"],
+  ["/goals", "🐷 Goals"],
+  ["/calendar", "📅 Calendar"],
+  ["/reports", "📊 Reports"],
+  ["/settings", "⚙️ Settings"],
+];
 
-export function Shell({ onLogout }) {
-  const { user, currentPath, navigate } = useApp();
-  const routeKey = currentPath.replace(/^\//, "");
-  const validKeys = NAV.map(([k]) => k);
-  const isKnownRoute = routeKey === "" || validKeys.includes(routeKey);
-  const page = (routeKey === "" || !validKeys.includes(routeKey)) ? "dashboard" : routeKey;
+export function Shell() {
+  const { user, logout } = useApp();
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const go = (target) => {
-    const key = String(target).replace(/^\//, "");
-    navigate("/" + key);
+  const handleLogout = () => {
+    logout();
+    navigate("/", { replace: true });
   };
 
-  const navMatch = NAV.find(([key]) => key === page);
-  const label = navMatch ? navMatch[1] : "🏠 Dashboard";
-  const title = !isKnownRoute ? "Page Not Found (404)" : (page === "dashboard" ? greeting() + ", " + user.name.split(" ")[0] : label);
+  const navMatch = NAV.find(([path]) => location.pathname === path || location.pathname.startsWith(path + "/"));
+  const isKnownRoute = Boolean(navMatch);
+
+  let title = "Page Not Found (404)";
+  if (isKnownRoute) {
+    title = navMatch[0] === "/dashboard" ? greeting() + ", " + user.name.split(" ")[0] : navMatch[1];
+  }
 
   return (
     <div className="app">
       <header className="topbar">
-        <a
-          href="/dashboard"
-          className="logo"
-          onClick={(e) => {
-            if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button === 0) {
-              e.preventDefault();
-              go("dashboard");
-            }
-          }}
-        >
+        <Link to="/dashboard" className="logo">
           Fin<span>Track</span>
-        </a>
+        </Link>
         <nav className="snav" aria-label="App">
-          {NAV.map(([key, text]) => (
-            <a
-              key={key}
-              href={"/" + key}
-              className={"nv" + (page === key ? " on" : "")}
-              aria-current={page === key ? "page" : undefined}
-              onClick={(e) => {
-                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button === 0) {
-                  e.preventDefault();
-                  go(key);
-                }
-              }}
+          {NAV.map(([path, text]) => (
+            <NavLink
+              key={path}
+              to={path}
+              end={path === "/dashboard"}
+              className={({ isActive }) => "nv" + (isActive ? " on" : "")}
             >
               {text}
-            </a>
+            </NavLink>
           ))}
         </nav>
         <div className="me">
           <button
+            type="button"
             className="user-badge-btn"
-            onClick={() => go("settings")}
+            onClick={() => navigate("/settings")}
             title="Go to Settings"
           >
             <span className="avatar" aria-hidden="true">{user.name[0].toUpperCase()}</span>
             <span className="who">{user.name}</span>
           </button>
-          <button className="btn ghost small" onClick={onLogout}>Log out</button>
+          <button type="button" className="btn ghost small" onClick={handleLogout}>Log out</button>
         </div>
       </header>
       <main className="main">
         <div className="head">
           <h1>{title}</h1>
           {isKnownRoute && (
-            <button className="btn small" onClick={() => go("transactions")}>+ Add transaction</button>
+            <button type="button" className="btn small" onClick={() => navigate("/transactions")}>
+              + Add transaction
+            </button>
           )}
         </div>
-        {!isKnownRoute ? (
-          <div className="card" style={{ textAlign: "center", padding: "48px 24px" }}>
-            <h2>Page Not Found</h2>
-            <p className="note" style={{ margin: "12px 0 24px" }}>
-              The page <code>{currentPath}</code> does not exist or has been moved.
-            </p>
-            <button className="btn" onClick={() => go("dashboard")}>
-              Back to Dashboard
-            </button>
-          </div>
-        ) : (
-          <>
-            {page === "dashboard" && (
-              <>
-                <div className="page">
-                  <HeroCard />
-                  <div className="grid c2"><HealthCard /><DueSoon go={go} /></div>
-                </div>
-                <Dashboard go={go} />
-              </>
-            )}
-            {page === "transactions" && <Transactions />}
-            {page === "budgets" && <Budgets />}
-            {page === "goals" && <Goals />}
-            {page === "reports" && <Reports />}
-            {page === "bills" && <Bills />}
-            {page === "calendar" && <CalendarPage />}
-            {page === "settings" && <Settings />}
-          </>
-        )}
+        <Outlet />
       </main>
     </div>
   );
 }
+
+export default Shell;
