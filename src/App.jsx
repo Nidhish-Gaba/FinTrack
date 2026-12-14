@@ -1,20 +1,25 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
 import { ProtectedRoute, PublicOnlyRoute } from "./components/RouteGuards";
+import { PageLoader } from "./components/PageLoader";
 import { Shell } from "./components/Shell";
-import { Landing } from "./pages/Landing";
-import { Login } from "./pages/Login";
-import { Dashboard } from "./pages/Dashboard";
-import { Transactions } from "./pages/Transactions";
-import { Budgets } from "./pages/Budgets";
-import { Bills } from "./pages/Bills";
-import { Goals } from "./pages/Goals";
-import { CalendarPage } from "./pages/CalendarPage";
-import { Reports } from "./pages/Reports";
-import { ExchangeRates } from "./pages/ExchangeRates";
-import { Settings, SettingsAppearance, SettingsData, SettingsProfile } from "./pages/Settings";
-import { NotFound } from "./pages/NotFound";
+
+const Landing = lazy(() => import("./pages/Landing"));
+const Login = lazy(() => import("./pages/Login"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Transactions = lazy(() => import("./pages/Transactions"));
+const Budgets = lazy(() => import("./pages/Budgets"));
+const Bills = lazy(() => import("./pages/Bills"));
+const Goals = lazy(() => import("./pages/Goals"));
+const CalendarPage = lazy(() => import("./pages/CalendarPage"));
+const Reports = lazy(() => import("./pages/Reports"));
+const ExchangeRates = lazy(() => import("./pages/ExchangeRates"));
+const Settings = lazy(() => import("./pages/Settings"));
+const SettingsProfile = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsProfile })));
+const SettingsAppearance = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsAppearance })));
+const SettingsData = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsData })));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const ROUTE_TITLES = {
   "/": "FinTrack – Smart Expense Tracker",
@@ -48,34 +53,36 @@ export function AppRoutes() {
   return (
     <>
       <RouteEffects />
-      <Routes>
-        <Route element={<PublicOnlyRoute />}>
-          <Route path="/" element={<Landing />} />
-          <Route path="/landing" element={<Navigate to="/" replace />} />
-          <Route path="/login" element={<Login />} />
-        </Route>
-
-        <Route element={<ProtectedRoute />}>
-          <Route element={<Shell />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/transactions" element={<Transactions />} />
-            <Route path="/budgets" element={<Budgets />} />
-            <Route path="/bills" element={<Bills />} />
-            <Route path="/goals" element={<Goals />} />
-            <Route path="/calendar" element={<CalendarPage />} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/rates" element={<ExchangeRates />} />
-            <Route path="/settings" element={<Settings />}>
-              <Route index element={<SettingsProfile />} />
-              <Route path="appearance" element={<SettingsAppearance />} />
-              <Route path="data" element={<SettingsData />} />
-            </Route>
-            <Route path="*" element={<NotFound />} />
+      <Suspense fallback={<PageLoader message="Loading FinTrack..." />}>
+        <Routes>
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/landing" element={<Navigate to="/" replace />} />
+            <Route path="/login" element={<Login />} />
           </Route>
-        </Route>
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Shell />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/transactions" element={<Transactions />} />
+              <Route path="/budgets" element={<Budgets />} />
+              <Route path="/bills" element={<Bills />} />
+              <Route path="/goals" element={<Goals />} />
+              <Route path="/calendar" element={<CalendarPage />} />
+              <Route path="/reports" element={<Reports />} />
+              <Route path="/rates" element={<ExchangeRates />} />
+              <Route path="/settings" element={<Settings />}>
+                <Route index element={<SettingsProfile />} />
+                <Route path="appearance" element={<SettingsAppearance />} />
+                <Route path="data" element={<SettingsData />} />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </>
   );
 }

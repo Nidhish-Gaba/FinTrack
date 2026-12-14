@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { useApp } from "../context/AppContext";
 import { money } from "../utils/helpers";
 
-export function HeroCard() {
+export const HeroCard = memo(function HeroCard() {
   const { stats } = useApp();
   return (
     <section className="hero-card" aria-label="Balance summary">
@@ -13,4 +14,4 @@ export function HeroCard() {
       </div>
     </section>
   );
-}
+});

@@ -1,10 +1,17 @@
+import { useCallback } from "react";
 import { useApp } from "../context/AppContext";
 import { CATEGORIES, money } from "../utils/helpers";
 import { ProgressBar } from "../components/ProgressBar";
 
 export function Budgets() {
   const { budgets, setBudgets, stats } = useApp();
-  const setLimit = (cat, value) => setBudgets({ ...budgets, [cat]: value === "" ? "" : Number(value) });
+
+  const setLimit = useCallback(
+    (cat, value) => {
+      setBudgets((prev) => ({ ...prev, [cat]: value === "" ? "" : Number(value) }));
+    },
+    [setBudgets]
+  );
 
   return (
     <div className="page">
@@ -41,3 +48,5 @@ export function Budgets() {
     </div>
   );
 }
+
+export default Budgets;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { money, monthKey, short, sum } from "../utils/helpers";
 
@@ -6,35 +6,60 @@ export function CalendarPage() {
   const { txs } = useApp();
   const [offset, setOffset] = useState(0);
   const [picked, setPicked] = useState("");
-  const now = new Date();
-  const first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-  const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  const dayKey = (n) => monthKey(first) + "-" + String(n).padStart(2, "0");
 
-  const spendByDay = {};
-  const incomeByDay = {};
-  txs.forEach((t) => {
-    if (t.type === "expense") {
-      spendByDay[t.date] = (spendByDay[t.date] || 0) + t.amount;
-    } else if (t.type === "income") {
-      incomeByDay[t.date] = (incomeByDay[t.date] || 0) + t.amount;
-    }
-  });
-  const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
-  const biggest = Math.max(1, ...days.map((n) => spendByDay[dayKey(n)] || 0));
+  const { first, daysInMonth, monthStr, days } = useMemo(() => {
+    const now = new Date();
+    const f = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    const dim = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate();
+    return {
+      first: f,
+      daysInMonth: dim,
+      monthStr: monthKey(f),
+      days: Array.from({ length: dim }, (_, i) => i + 1),
+    };
+  }, [offset]);
 
-  const shade = (amount) => {
-    if (amount === 0) return "";
-    const share = amount / biggest;
-    if (share > 0.75) return " l4";
-    if (share > 0.5) return " l3";
-    if (share > 0.25) return " l2";
-    return " l1";
-  };
+  const dayKey = useCallback(
+    (n) => monthStr + "-" + String(n).padStart(2, "0"),
+    [monthStr]
+  );
 
-  const pickedTxs = txs.filter((t) => t.date === picked);
-  const pickedIncome = sum(pickedTxs, "income");
-  const pickedExpense = sum(pickedTxs, "expense");
+  const { spendByDay, incomeByDay } = useMemo(() => {
+    const spend = {};
+    const income = {};
+    txs.forEach((t) => {
+      if (t.type === "expense") {
+        spend[t.date] = (spend[t.date] || 0) + t.amount;
+      } else if (t.type === "income") {
+        income[t.date] = (income[t.date] || 0) + t.amount;
+      }
+    });
+    return { spendByDay: spend, incomeByDay: income };
+  }, [txs]);
+
+  const biggest = useMemo(
+    () => Math.max(1, ...days.map((n) => spendByDay[dayKey(n)] || 0)),
+    [days, spendByDay, dayKey]
+  );
+
+  const shade = useCallback(
+    (amount) => {
+      if (amount === 0) return "";
+      const share = amount / biggest;
+      if (share > 0.75) return " l4";
+      if (share > 0.5) return " l3";
+      if (share > 0.25) return " l2";
+      return " l1";
+    },
+    [biggest]
+  );
+
+  const pickedTxs = useMemo(
+    () => txs.filter((t) => t.date === picked),
+    [txs, picked]
+  );
+  const pickedIncome = useMemo(() => sum(pickedTxs, "income"), [pickedTxs]);
+  const pickedExpense = useMemo(() => sum(pickedTxs, "expense"), [pickedTxs]);
 
   return (
     <div className="page">
@@ -42,8 +67,8 @@ export function CalendarPage() {
         <div className="head">
           <h2>{first.toLocaleString("en-IN", { month: "long", year: "numeric" })}</h2>
           <div className="row2">
-            <button className="btn ghost small" onClick={() => setOffset(offset - 1)}>← Prev</button>
-            <button className="btn ghost small" onClick={() => setOffset(offset + 1)} disabled={offset >= 0}>Next →</button>
+            <button type="button" className="btn ghost small" onClick={() => setOffset((o) => o - 1)}>← Prev</button>
+            <button type="button" className="btn ghost small" onClick={() => setOffset((o) => o + 1)} disabled={offset >= 0}>Next →</button>
           </div>
         </div>
         <div className="cal">
@@ -55,6 +80,7 @@ export function CalendarPage() {
             const credit = incomeByDay[key] || 0;
             return (
               <button
+                type="button"
                 key={n}
                 className={"day" + shade(debit) + (picked === key ? " sel" : "")}
                 aria-label={`${key}: Credit ${money(credit)}, Debit ${money(debit)}`}
@@ -99,3 +125,4 @@ export function CalendarPage() {
   );
 }
 
+export default CalendarPage;

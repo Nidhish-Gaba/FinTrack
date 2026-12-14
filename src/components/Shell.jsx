@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { greeting } from "../utils/helpers";
+import { PageLoader } from "./PageLoader";
 
 export const NAV = [
   ["/dashboard", "🏠 Dashboard"],
@@ -72,7 +74,9 @@ export function Shell() {
             </button>
           )}
         </div>
-        <Outlet />
+        <Suspense fallback={<PageLoader message="Loading view..." />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

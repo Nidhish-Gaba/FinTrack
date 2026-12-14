@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { money } from "../utils/helpers";
@@ -11,10 +12,26 @@ import { SpendingCoach } from "../components/SpendingCoach";
 export function Dashboard() {
   const { txs, stats, budgets } = useApp();
   const navigate = useNavigate();
-  const limit = Object.values(budgets).reduce((s, n) => s + Number(n), 0);
-  const cats = Object.entries(stats.byCategory).sort((a, b) => b[1] - a[1]);
-  const maxMonth = Math.max(1, ...stats.months.map((m) => Math.max(m.income, m.expense)));
-  const recent = [...txs].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 5);
+
+  const limit = useMemo(
+    () => Object.values(budgets).reduce((s, n) => s + Number(n), 0),
+    [budgets]
+  );
+
+  const cats = useMemo(
+    () => Object.entries(stats.byCategory).sort((a, b) => b[1] - a[1]),
+    [stats.byCategory]
+  );
+
+  const maxMonth = useMemo(
+    () => Math.max(1, ...stats.months.map((m) => Math.max(m.income, m.expense))),
+    [stats.months]
+  );
+
+  const recent = useMemo(
+    () => [...txs].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 5),
+    [txs]
+  );
 
   return (
     <div className="page">
